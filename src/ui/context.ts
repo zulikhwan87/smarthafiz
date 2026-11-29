@@ -3,10 +3,13 @@ import { useContext } from "preact/hooks";
 import type { Question } from "../questions/types";
 import type { Note } from "../storage";
 
+/** Keputusan satu soalan. tag = sebab ringkas untuk senarai "Perlu murajaah" (null bila 3⭐). */
+export type Outcome = { q: Question; stars: number; tag: string | null };
+
 export type Route =
   | { name: "home" }
   | { name: "quiz"; questions: Question[]; scopeLabel: string; repeatOf?: Note[] }
-  | { name: "result"; [k: string]: unknown }
+  | { name: "result"; outcomes: Outcome[]; scopeLabel: string; repeatOf?: Note[] }
   | { name: "notes" }
   | { name: "achievements" }
   | { name: "teacher" }

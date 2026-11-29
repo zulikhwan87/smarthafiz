@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import { AppContext, type Route } from "./context";
 import { Home } from "./screens/Home";
 import { Placeholder } from "./screens/Placeholder";
+import { Quiz } from "./screens/Quiz";
+import { Result } from "./screens/Result";
 
 const TITLES: Record<string, string> = {
   quiz: "Sesi", result: "Keputusan", notes: "Catatan", achievements: "Pencapaian", teacher: "Guru", about: "Tentang",
@@ -10,6 +12,8 @@ const TITLES: Record<string, string> = {
 /** Skrin-skrin Tugas 8–11 menggantikan Placeholder di sini. */
 function Screen({ route }: { route: Route }) {
   if (route.name === "home") return <Home />;
+  if (route.name === "quiz") return <Quiz questions={route.questions} scopeLabel={route.scopeLabel} repeatOf={route.repeatOf} />;
+  if (route.name === "result") return <Result {...route} />;
   return <Placeholder route={route.name} title={TITLES[route.name]} />;
 }
 
