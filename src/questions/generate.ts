@@ -5,7 +5,7 @@ import type { Kind, Question, Rng } from "./types";
 export type { Kind, Question, Rng } from "./types";
 
 const MAX_VOICE_WORDS = 40;
-const MIN_LENGKAP_WORDS = 5;
+export const MIN_LENGKAP_WORDS = 5;
 const KINDS: Kind[] = ["sambung", "lengkapA", "lengkapB", "surah"];
 
 const key = (x: Ayah) => `${x.s}:${x.a}`;

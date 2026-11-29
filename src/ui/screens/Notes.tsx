@@ -11,6 +11,8 @@ import { Deco } from "../components/Deco";
 import { Header } from "../components/Header";
 import { useApp } from "../context";
 
+/** Had soalan setiap ulangan; catatan tertua diambil dahulu. */
+const MAX_REPEAT = 10;
 const KIND_LABEL: Record<Kind, string> = { sambung: "Sambung", lengkapA: "Lengkap (a)", lengkapB: "Lengkap (b)", surah: "Surah" };
 
 export function Notes() {
@@ -34,6 +36,7 @@ export function Notes() {
       for (const n of notes) if (q.get(n.s, n.a)) juz.add(q.get(n.s, n.a)!.juz);
       const scope = [...juz].sort((a, b) => a - b);
       for (const n of notes) {
+        if (questions.length >= MAX_REPEAT) break;
         const target = q.get(n.s, n.a);
         if (!target) continue;
         try {
@@ -76,7 +79,7 @@ export function Notes() {
             </div>
           )}
         </Card>
-        <Button full disabled={!notes.length || busy} onClick={repeatAll}>Ulang semua</Button>
+        <Button full disabled={!notes.length || busy} onClick={repeatAll}>{notes.length > MAX_REPEAT ? `Ulang ${MAX_REPEAT} catatan` : "Ulang semua"}</Button>
         <div class="pengisi" />
       </div>
       <BottomNav active="notes" />

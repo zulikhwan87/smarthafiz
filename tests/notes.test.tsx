@@ -86,3 +86,16 @@ test("Pencapaian: terbaru dahulu, tarikh, skop, bintang; jumlah di pengepala", (
   expect(items[1]).toContain("★ 20 / 30");
   expect(document.querySelector(".chip")?.textContent).toContain("25");
 });
+
+test("lebih 10 catatan → butang 'Ulang 10 catatan', ambil 10 tertua dahulu", async () => {
+  const notes = Array.from({ length: 12 }, (_, i) => ({ s: 2, a: 10 + i, kind: "surah" as const }));
+  store.addNotes(notes);
+  const { navigate } = mount(<Notes />);
+  expect(screen.queryByRole("button", { name: /Ulang semua/ })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Ulang 10 catatan" }));
+  await waitFor(() => expect(navigate).toHaveBeenCalled());
+  const r = navigate.mock.calls[0][0] as Extract<Route, { name: "quiz" }>;
+  expect(r.questions).toHaveLength(10);
+  expect(r.repeatOf).toEqual(notes.slice(0, 10));
+  expect(r.questions.map((x) => x.target.a)).toEqual(notes.slice(0, 10).map((n) => n.a));
+});

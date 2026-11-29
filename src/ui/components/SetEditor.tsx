@@ -49,7 +49,11 @@ export function SetEditor({ value, onChange, quran }: { value: TeacherSet; onCha
   const defaultHidden = (): number[] => {
     if (!quran || !target || tooShort) return [];
     const q = makeQuestion(quran, "lengkapB", target, [], () => 0);
-    return q.kind === "lengkapB" ? q.hidden : [];
+    if (q.kind !== "lengkapB" || !q.hidden.length) return [];
+    // lalai: sorok di tengah ayat (permulaan sah 2 .. n-len)
+    const len = q.hidden.length;
+    const start = Math.min(Math.max(2, Math.floor((n - len) / 2) + 1), n - len);
+    return Array.from({ length: len }, (_, i) => start + i);
   };
   const hidden = kind === "lengkapB" ? (override?.key === key ? override.list : defaultHidden()) : [];
 
