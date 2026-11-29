@@ -98,6 +98,7 @@ export function Home() {
               <Button variant="lembut" style="padding:9px 14px;font-size:13px" onClick={() => play(t)}>Main</Button>
             </Card>
           ))}
+          <button class="sub" style="background:none;border:0;text-decoration:underline;cursor:pointer;align-self:center" onClick={() => navigate({ name: "about" })}>Tentang</button>
         </div>
       </div>
       <BottomNav active="home" />

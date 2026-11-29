@@ -1,4 +1,4 @@
-import { createTilawa, prepareMicrophone, type LoadProgress, type PreparedMicrophone, type Tilawa } from "@tilawa/core/web";
+import { createTilawa, prepareMicrophone, type LoadProgress, type PreparedMicrophone, type Tilawa, type TilawaModelInfo } from "@tilawa/core/web";
 import type { EngineEvent } from "@tilawa/core";
 import type { Question } from "../questions/types";
 import { initVoiceState, passageOf, reduce, type VoiceState } from "./reducer";
@@ -6,6 +6,7 @@ import { initVoiceState, passageOf, reduce, type VoiceState } from "./reducer";
 export { prepareMicrophone };
 
 let pending: Promise<Tilawa> | null = null;
+let modelInfo: TilawaModelInfo | null = null;
 let progress: ((p: LoadProgress) => void) | undefined;
 
 /** Tilawa tunggal. Pemanggil terkini menerima kemajuan muat turun. Gagal → cubaan seterusnya bermula semula. */
@@ -13,13 +14,23 @@ export function getTilawa(onProgress?: (p: LoadProgress) => void): Promise<Tilaw
   if (onProgress) progress = onProgress;
   pending ??= createTilawa({
     tier: "lite",
+    providers: ["wasm"], // tanpa WebGPU: fail jsep ORT (29 MB) tidak diperlukan
+    assetBase: import.meta.env.BASE_URL + "tilawa/v1/", // dihos sendiri, berfungsi luar talian
     wasmPaths: import.meta.env.BASE_URL + "ort/",
     onProgress: (p) => progress?.(p),
+  }).then((t) => {
+    modelInfo = t.model;
+    return t;
   }).catch((e) => {
     pending = null;
     throw e;
   });
   return pending;
+}
+
+/** Maklumat model yang dimuat (null sebelum dimuat). */
+export function getModelInfo(): TilawaModelInfo | null {
+  return modelInfo;
 }
 
 /** Mula mendengar satu soalan suara. `prepared` mesti dari prepareMicrophone() dalam klik pengguna. */

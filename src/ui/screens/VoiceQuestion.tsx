@@ -5,6 +5,7 @@ import { micErrorMessage, type Listening, type VoiceEngine } from "../../voice/e
 import { initVoiceState, isStalled, type Mistake, type VoiceState } from "../../voice/reducer";
 import { Button } from "../components/Button";
 import { Card } from "../components/Card";
+import { ReportButton } from "../components/ReportButton";
 import { QuranText } from "../components/QuranText";
 import { SpeechBubble } from "../components/SpeechBubble";
 
@@ -210,7 +211,10 @@ export function VoiceQuestion({ q, engine, onDone }: { q: VoiceQ; engine: VoiceE
       </div>
       <div class="lajur kawalan">
         {result ? (
-          <Button full onClick={() => onDone(result.stars, result.tag)}>Seterusnya →</Button>
+          <>
+            <Button full onClick={() => onDone(result.stars, result.tag)}>Seterusnya →</Button>
+            <ReportButton q={q} state={vs} engine={engine} />
+          </>
         ) : (
           <>
             {phase === "listening" && <div class="mic" aria-hidden="true">🎤</div>}

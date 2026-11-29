@@ -1,4 +1,4 @@
-import type { LoadProgress } from "@tilawa/core/web";
+import type { LoadProgress, TilawaModelInfo } from "@tilawa/core/web";
 import type { Question } from "../questions/types";
 import type { VoiceState } from "./reducer";
 
@@ -12,6 +12,8 @@ export interface VoiceEngine {
   /** Mesti dipanggil segerak dalam pengendali klik, sebelum sebarang await (iOS Safari). */
   prepare(): Prepared;
   start(q: Question, prepared: Prepared, onState: (s: VoiceState) => void): Promise<Listening>;
+  /** Maklumat model untuk laporan; enjin palsu boleh tidak menyediakannya. */
+  modelInfo?(): TilawaModelInfo | null;
 }
 
 /** Peratus keseluruhan: model 0–90, rujukan 90–95, pemanasan 95–100. */
@@ -36,6 +38,9 @@ export const realEngine: VoiceEngine = {
   start(q, prepared, onState) {
     if (!mod) return Promise.reject(new Error("Enjin suara belum dimuat"));
     return mod.startListening(q, prepared as Parameters<SessionModule["startListening"]>[1], onState);
+  },
+  modelInfo() {
+    return mod?.getModelInfo() ?? null;
   },
 };
 
