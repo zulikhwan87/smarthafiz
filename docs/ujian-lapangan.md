@@ -24,13 +24,12 @@ Pautan aplikasi: https://zulikhwan87.github.io/smarthafiz/
 - [ ] Matikan mod kapal terbang selepas ujian
 
 ## 4. Jenis soalan
-Untuk setiap jenis soalan, uji dua kali: sekali bacaan betul, sekali dengan satu kesilapan sengaja (contoh: tinggalkan satu perkataan, tukar ayat, atau berhenti di tengah).
+Aplikasi mempunyai empat jenis soalan. Untuk tiga jenis suara, uji dua kali: sekali bacaan betul, sekali dengan satu kesilapan sengaja (contoh: tinggalkan satu perkataan, tukar perkataan, atau berhenti di tengah).
 
-- [ ] Sambung ayat: betul / kesilapan sengaja
-- [ ] Ayat seterusnya: betul / kesilapan sengaja
-- [ ] Ayat sebelumnya: betul / kesilapan sengaja
-- [ ] Surah dan nombor ayat: betul / kesilapan sengaja
-- [ ] Jenis soalan lain dalam aplikasi (senaraikan): betul / kesilapan sengaja
+- [ ] Sambung ayat (suara): bacaan betul / kesilapan sengaja
+- [ ] Lengkapkan ayat (a) (suara: baca baki ayat): bacaan betul / kesilapan sengaja
+- [ ] Lengkapkan ayat (b) (suara: baca ayat penuh termasuk perkataan tersorok): bacaan betul / kesilapan sengaja
+- [ ] Tentukan surah (klik pilihan): pilihan betul dan pilihan salah (tiada bacaan suara, maka tiada kesilapan sengaja)
 
 Semak: keputusan sepadan dengan bacaan, kesilapan dikesan, bacaan betul tidak ditolak.
 
