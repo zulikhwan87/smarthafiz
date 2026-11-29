@@ -20,13 +20,37 @@ function shuffle<T>(arr: T[], rng: Rng): T[] {
   return a;
 }
 
+/** Teks ayat ternormal: buang tanda waqaf (U+06D6–U+06DE, U+06E9) dan rapatkan ruang. */
+export const normText = (w: string[]) => w.join(" ").replace(/[\u06D6-\u06DE\u06E9]/g, "").replace(/\s+/g, " ").trim();
+
+const textIndex = new WeakMap<Quran, Map<string, Set<number>>>();
+/** Surah-surah yang mengandungi ayat dengan teks (ternormal) yang sama seperti `x`. */
+function surahsWithText(q: Quran, x: Ayah): Set<number> {
+  let idx = textIndex.get(q);
+  if (!idx) {
+    idx = new Map();
+    for (const y of q.ayahs) {
+      const k = normText(y.w);
+      let set = idx.get(k);
+      if (!set) idx.set(k, (set = new Set()));
+      set.add(y.s);
+    }
+    textIndex.set(q, idx);
+  }
+  return idx.get(normText(x.w)) ?? new Set([x.s]);
+}
+/** Ayat yang teksnya juga wujud dalam surah lain — jawapan "Tentukan surah" menjadi kabur. */
+const ambiguousSurah = (q: Quran, x: Ayah) => surahsWithText(q, x).size > 1;
+
 function surahOptions(q: Quran, target: Ayah, scope: number[], rng: Rng): number[] {
-  const inScope = [...new Set(q.inJuz(scope).map((x) => x.s))].filter((s) => s !== target.s);
+  // surah lain yang mengandungi ayat sama tidak boleh menjadi pilihan "salah"
+  const banned = surahsWithText(q, target);
+  const inScope = [...new Set(q.inJuz(scope).map((x) => x.s))].filter((s) => !banned.has(s));
   const wrong = shuffle(inScope, rng).slice(0, 3);
   if (wrong.length < 3) {
     const taken = new Set([target.s, ...wrong]);
     const rest = SURAH.map((x) => x.no)
-      .filter((n) => !taken.has(n) && !inScope.includes(n))
+      .filter((n) => !taken.has(n) && !banned.has(n) && !inScope.includes(n))
       .sort((a, b) => Math.abs(a - target.s) - Math.abs(b - target.s) || a - b);
     wrong.push(...rest.slice(0, 3 - wrong.length));
   }
@@ -66,8 +90,8 @@ function candidates(q: Quran, kind: Kind, scope: number[]): Ayah[] {
     case "lengkapA":
     case "lengkapB":
       return base.filter((x) => x.w.length >= MIN_LENGKAP_WORDS);
-    default:
-      return base;
+    case "surah":
+      return base.filter((x) => !ambiguousSurah(q, x));
   }
 }
 

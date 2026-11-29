@@ -92,4 +92,30 @@ describe("generate", () => {
     expect(makeQuestion(q, "surah", t, [3], mulberry32(9)).kind).toBe("surah");
     expect(makeQuestion(q, "lengkapB", t, [3], mulberry32(9)).kind).toBe("lengkapB");
   });
+  test("surah rawak tidak pernah menyasar ayat yang teksnya sama dalam surah lain (Juz 21/24/30)", () => {
+    const norm = (w: string[]) => w.join(" ").replace(/[\u06D6-\u06DE\u06E9]/g, "").replace(/\s+/g, " ").trim();
+    const surahsOf = new Map<string, Set<number>>();
+    for (const x of q.ayahs) {
+      const k = norm(x.w);
+      if (!surahsOf.has(k)) surahsOf.set(k, new Set());
+      surahsOf.get(k)!.add(x.s);
+    }
+    for (const juz of [21, 24, 30]) {
+      const rng = mulberry32(100 + juz);
+      for (let i = 0; i < 600; i++) {
+        const y = randomQuestion(q, "surah", [juz], rng);
+        expect(surahsOf.get(norm(y.target.w))!.size, `${y.target.s}:${y.target.a}`).toBe(1);
+      }
+    }
+  });
+  test("makeQuestion surah 30:1 (الٓمٓ) skop [21]: tiada pilihan surah lain yang mengandungi ayat sama", () => {
+    for (let seed = 0; seed < 50; seed++) {
+      const y = makeQuestion(q, "surah", q.get(30, 1)!, [21], mulberry32(seed));
+      if (y.kind !== "surah") throw new Error();
+      expect(y.options).toHaveLength(4);
+      expect(new Set(y.options).size).toBe(4);
+      expect(y.options).toContain(30);
+      for (const s of [2, 3, 29, 31, 32]) expect(y.options).not.toContain(s);
+    }
+  });
 });
