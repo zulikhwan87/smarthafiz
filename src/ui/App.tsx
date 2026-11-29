@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import { AppContext, type Route } from "./context";
 import { Home } from "./screens/Home";
+import { Achievements } from "./screens/Achievements";
+import { Notes } from "./screens/Notes";
 import { Placeholder } from "./screens/Placeholder";
 import { Quiz } from "./screens/Quiz";
 import { Result } from "./screens/Result";
@@ -14,6 +16,8 @@ function Screen({ route }: { route: Route }) {
   if (route.name === "home") return <Home />;
   if (route.name === "quiz") return <Quiz questions={route.questions} scopeLabel={route.scopeLabel} repeatOf={route.repeatOf} />;
   if (route.name === "result") return <Result {...route} />;
+  if (route.name === "notes") return <Notes />;
+  if (route.name === "achievements") return <Achievements />;
   return <Placeholder route={route.name} title={TITLES[route.name]} />;
 }
 
