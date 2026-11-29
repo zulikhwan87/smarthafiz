@@ -1,4 +1,4 @@
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useLayoutEffect, useState } from "preact/hooks";
 import { loadQuran, type Quran } from "../../data/quran";
 import { setToQuestions } from "../../sets/toQuestions";
 import { store, type TeacherSet } from "../../storage";
@@ -11,15 +11,26 @@ import { SetEditor } from "../components/SetEditor";
 import { ShareSheet } from "../components/ShareSheet";
 import { useApp } from "../context";
 
-type Mode = { m: "list" } | { m: "edit"; orig: string | null; set: TeacherSet };
-const blank = (): Mode => ({ m: "edit", orig: null, set: { v: 1, title: "", items: [] } });
+/** saved = keadaan terakhir yang disimpan (untuk mengesan perubahan belum disimpan). */
+type Mode = { m: "list" } | { m: "edit"; orig: string | null; set: TeacherSet; saved: TeacherSet };
+const blank = (): Mode => {
+  const set: TeacherSet = { v: 1, title: "", items: [] };
+  return { m: "edit", orig: null, set, saved: set };
+};
+const editOf = (t: TeacherSet): Mode => ({ m: "edit", orig: t.title, set: t, saved: t });
+const DISCARD_MSG = "Buang perubahan yang belum disimpan?";
 
 export function Teacher() {
-  const { navigate, toast } = useApp();
+  const { navigate, toast, setGuard } = useApp();
   const [sets, setSets] = useState<TeacherSet[]>(() => store.mySets());
   const [mode, setMode] = useState<Mode>(() => (store.mySets().length ? { m: "list" } : blank()));
   const [quran, setQuran] = useState<Quran | null>(null);
-  const [sharing, setSharing] = useState(false);
+  /** Set yang sedang dikongsi — sentiasa versi yang telah disimpan. */
+  const [sharing, setSharing] = useState<TeacherSet | null>(null);
+  const dirty = mode.m === "edit" && JSON.stringify(mode.set) !== JSON.stringify(mode.saved);
+
+  useLayoutEffect(() => setGuard(dirty ? DISCARD_MSG : null), [dirty]);
+  useLayoutEffect(() => () => setGuard(null), []);
 
   useEffect(() => {
     let alive = true;
@@ -45,11 +56,12 @@ export function Teacher() {
     if (mode.orig && mode.orig !== title) store.deleteMySet(mode.orig);
     store.saveMySet(t);
     setSets(store.mySets());
-    setMode({ m: "edit", orig: title, set: t });
+    setMode(editOf(t));
     return t;
   };
 
   const remove = (title: string) => {
+    if (!window.confirm(`Padam set "${title}"?`)) return;
     store.deleteMySet(title);
     const rest = store.mySets();
     setSets(rest);
@@ -59,6 +71,7 @@ export function Teacher() {
   const play = async () => {
     const t = save();
     if (!t) return;
+    setGuard(null); // baru disimpan
     try {
       const q = quran ?? (await loadQuran());
       const questions = setToQuestions(q, t, Math.random);
@@ -73,7 +86,14 @@ export function Teacher() {
     const t = save();
     if (!t) return;
     if (!t.items.length) return toast("Tambah sekurang-kurangnya satu soalan");
-    setSharing(true);
+    setSharing(t);
+  };
+
+  const back = () => {
+    if (dirty && !window.confirm(DISCARD_MSG)) return;
+    setSharing(null);
+    setSets(store.mySets());
+    setMode(store.mySets().length ? { m: "list" } : blank());
   };
 
   return (
@@ -88,8 +108,8 @@ export function Teacher() {
               <Card class="baris" key={t.title}>
                 <div><b style="font-size:14px">{t.title}</b><div class="label-kecil">{t.items.length} soalan</div></div>
                 <div class="alat">
-                  <Button variant="lembut" style="padding:8px 12px;font-size:13px" onClick={() => setMode({ m: "edit", orig: t.title, set: t })}>{`Edit ${t.title}`}</Button>
-                  <Button variant="garis" style="padding:8px 12px;font-size:13px" onClick={() => remove(t.title)}>{`Padam ${t.title}`}</Button>
+                  <Button variant="lembut" style="padding:8px 12px;font-size:13px" aria-label={`Edit ${t.title}`} onClick={() => setMode(editOf(t))}>Edit</Button>
+                  <Button variant="garis" style="padding:8px 12px;font-size:13px" aria-label={`Padam set ${t.title}`} onClick={() => remove(t.title)}>Padam</Button>
                 </div>
               </Card>
             ))}
@@ -98,13 +118,13 @@ export function Teacher() {
         ) : (
           <>
             <div class="h">{mode.orig ?? "Set baharu"}</div>
-            <SetEditor value={mode.set} quran={quran} onChange={(set) => setMode({ ...mode, set })} />
-            {sharing && <ShareSheet set={{ ...mode.set, title: mode.set.title.trim() }} onClose={() => setSharing(false)} />}
+            <SetEditor value={mode.set} quran={quran} onChange={(set) => { setSharing(null); setMode({ ...mode, set }); }} />
+            {sharing && <ShareSheet set={sharing} onClose={() => setSharing(null)} />}
             <Button full onClick={share}>🔗 Kongsi set (pautan / QR)</Button>
             <Button variant="lembut" full onClick={play}>Cuba set ini</Button>
             <div class="baris">
               <Button variant="garis" full onClick={() => { if (save()) toast("Set disimpan"); }}>Simpan</Button>
-              <Button variant="garis" full onClick={() => { setSharing(false); setSets(store.mySets()); setMode(store.mySets().length ? { m: "list" } : blank()); }}>Kembali</Button>
+              <Button variant="garis" full onClick={back}>Kembali</Button>
             </div>
           </>
         )}

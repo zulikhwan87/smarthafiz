@@ -1,7 +1,6 @@
 import { useEffect, useState } from "preact/hooks";
 import { loadQuran, type Quran } from "../../data/quran";
 import { randomSession } from "../../questions/generate";
-import { InvalidSetError, readSetFromHash } from "../../sets/codec";
 import { setToQuestions } from "../../sets/toQuestions";
 import { store, type TeacherSet } from "../../storage";
 import { BottomNav } from "../components/BottomNav";
@@ -15,29 +14,13 @@ import { useApp } from "../context";
 export function Home() {
   const { navigate, toast } = useApp();
   const [picked, setPicked] = useState<number[]>([]);
-  const [sets, setSets] = useState<TeacherSet[]>(() => store.sets());
+  const [sets] = useState<TeacherSet[]>(() => store.sets()); // App memuat semula Utama bila set baharu diterima
   const [quran, setQuran] = useState<Quran | null>(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     let alive = true;
     loadQuran().then((q) => alive && setQuran(q)).catch(() => alive && toast("Gagal memuat data al-Quran"));
-    (async () => {
-      const hash = location.hash.trim();
-      try {
-        const t = await readSetFromHash(hash);
-        if (!t) return;
-        store.saveSet(t);
-        history.replaceState(null, "", location.pathname + location.search);
-        if (alive) setSets(store.sets());
-        toast(`Set diterima: ${t.title}`);
-      } catch (e) {
-        if (e instanceof InvalidSetError) {
-          history.replaceState(null, "", location.pathname + location.search);
-          toast("Pautan set tidak sah");
-        } else throw e;
-      }
-    })();
     return () => {
       alive = false;
     };

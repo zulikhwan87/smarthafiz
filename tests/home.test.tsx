@@ -1,6 +1,5 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/preact";
 import { beforeEach, vi } from "vitest";
-import { encodeSet } from "../src/sets/codec";
 import { AppContext, type Route } from "../src/ui/context";
 import { Home } from "../src/ui/screens/Home";
 
@@ -22,7 +21,6 @@ const mount = () => {
 
 beforeEach(() => {
   localStorage.clear();
-  location.hash = "";
 });
 
 test("30 butang juz; Mula dilumpuhkan tanpa pilihan", async () => {
@@ -45,19 +43,4 @@ test("juz 29 + 30 → navigate quiz 10 soalan skop [29,30]", async () => {
   expect(r.questions).toHaveLength(10);
   expect(r.questions.every((x) => [29, 30].includes(x.target.juz))).toBe(true);
 });
-
-test("hash set sah → disimpan, kad guru muncul, toast", async () => {
-  const code = await encodeSet({ v: 1, title: "Ujian Minggu 3", items: [{ kind: "surah", s: 78, a: 1 }] });
-  location.hash = `#set=${code}`;
-  const { toast } = mount();
-  await waitFor(() => expect(screen.getByText("Ujian Minggu 3")).toBeTruthy());
-  expect(screen.getByText(/Set daripada guru/i)).toBeTruthy();
-  expect(toast).toHaveBeenCalledWith("Set diterima: Ujian Minggu 3");
-  expect(location.hash).toBe("");
-});
-
-test("hash rosak → toast tidak sah", async () => {
-  location.hash = "#set=@@bukan-set";
-  const { toast } = mount();
-  await waitFor(() => expect(toast).toHaveBeenCalledWith("Pautan set tidak sah"));
-});
+// Penerimaan pautan set (#set=…) diuji dalam app.test.tsx (App mengendalikannya semasa mula dan pada hashchange).

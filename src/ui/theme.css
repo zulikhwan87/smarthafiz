@@ -23,6 +23,7 @@ body{margin:0;font-family:"Baloo 2",system-ui,sans-serif;color:var(--teks);
 .logo .ikon{width:28px;height:28px;border-radius:50%;background:var(--pink);display:grid;place-items:center;font-size:14px;text-shadow:none}
 .logo .ikon::after{content:"🎤"}
 .chip{font-size:13px;font-weight:800;color:#fff;background:var(--pink);border-radius:999px;padding:5px 12px}
+.chip.keluar{border:0;cursor:pointer;font-family:inherit;line-height:inherit;background:var(--ungu)}
 .isi{flex:1;padding:14px 14px 8px;display:flex;flex-direction:column;gap:12px;width:100%}
 .h{color:#fff;font-weight:800;font-size:26px;margin:0 2px;text-shadow:3px 3px 0 var(--pink)}
 .sub{color:#fff;font-size:14px;margin:0 2px;font-weight:600}

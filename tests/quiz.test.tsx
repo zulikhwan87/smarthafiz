@@ -385,3 +385,17 @@ test("⏹ Berhenti → 'Menyemak…' sementara menunggu mic.stop()", async () =>
   expect(screen.queryByRole("button", { name: /Menyemak/ })).toBeNull();
   expect(screen.getByText("Bacaan tidak habis")).toBeTruthy();
 });
+
+test("✕ Keluar: minta pengesahan; batal → kekal; setuju → Utama tanpa rekod sejarah", async () => {
+  const addHistory = vi.spyOn(store, "addHistory");
+  mountQuiz([surahQ(), surahQ()], fakeEngine().engine);
+  await flush();
+  const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+  fireEvent.click(screen.getByRole("button", { name: /Keluar/ }));
+  expect(confirm).toHaveBeenCalledWith("Keluar? Kemajuan sesi ini tidak disimpan.");
+  expect(navigate).not.toHaveBeenCalled();
+  confirm.mockReturnValue(true);
+  fireEvent.click(screen.getByRole("button", { name: /Keluar/ }));
+  expect(navigate).toHaveBeenCalledWith({ name: "home" });
+  expect(addHistory).not.toHaveBeenCalled();
+});

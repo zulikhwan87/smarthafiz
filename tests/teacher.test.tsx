@@ -26,7 +26,10 @@ const tambah = () => fireEvent.click(screen.getByRole("button", { name: /^Tambah
 const ready = () => waitFor(() => expect((screen.getByLabelText("Surah") as HTMLSelectElement).disabled).toBe(false));
 
 beforeEach(() => localStorage.clear());
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 test("cipta set: tajuk + tambah soalan muncul dalam senarai dengan pratonton", async () => {
   mount();
@@ -161,10 +164,15 @@ test("Cuba set ini membuka kuiz dengan tajuk sebagai label", async () => {
   }
 });
 
-test("senarai set: Padam, Set baharu", async () => {
+test("senarai set: Padam (dengan pengesahan), Set baharu", async () => {
   store.saveMySet({ v: 1, title: "A", items: [] });
   mount();
-  fireEvent.click(screen.getByRole("button", { name: /Padam A/ }));
+  const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+  fireEvent.click(screen.getByRole("button", { name: /Padam set A/ }));
+  expect(confirm).toHaveBeenCalledWith('Padam set "A"?');
+  expect(store.mySets()).toHaveLength(1);
+  confirm.mockReturnValue(true);
+  fireEvent.click(screen.getByRole("button", { name: /Padam set A/ }));
   expect(store.mySets()).toEqual([]);
   expect(screen.getByLabelText("Tajuk set")).toBeTruthy();
 });
@@ -181,6 +189,7 @@ test("tajuk bertembung dengan set lain ditolak (baharu dan namakan semula)", asy
   expect(store.mySets().find((x) => x.title === "A")!.items).toHaveLength(1);
   expect(screen.getByLabelText("Tajuk set")).toBeTruthy();
   // namakan semula B -> A
+  vi.spyOn(window, "confirm").mockReturnValue(true); // buang draf yang gagal disimpan
   fireEvent.click(screen.getByRole("button", { name: "Kembali" }));
   fireEvent.click(screen.getByRole("button", { name: /Edit B/ }));
   fireEvent.input(screen.getByLabelText("Tajuk set"), { target: { value: "A" } });
@@ -206,4 +215,59 @@ test("ShareSheet: render semula induk tidak menjana pautan/QR lagi", async () =>
   fireEvent.click(screen.getByRole("button", { name: "Simpan" })); // induk render semula, kandungan sama
   await new Promise((r) => setTimeout(r, 20));
   expect(spy).toHaveBeenCalledTimes(1);
+});
+
+test("Kembali dengan perubahan belum disimpan → minta buang; tanpa perubahan → terus", async () => {
+  store.saveMySet({ v: 1, title: "K", items: [{ kind: "surah", s: 78, a: 1 }] });
+  mount();
+  const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+  fireEvent.click(screen.getByRole("button", { name: /Edit K/ }));
+  await ready();
+  fireEvent.click(screen.getByRole("button", { name: "Kembali" }));
+  expect(confirm).not.toHaveBeenCalled();
+  expect(screen.getByText("Set saya")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: /Edit K/ }));
+  fireEvent.input(screen.getByLabelText("Tajuk set"), { target: { value: "K2" } });
+  fireEvent.click(screen.getByRole("button", { name: "Kembali" }));
+  expect(confirm).toHaveBeenCalledWith("Buang perubahan yang belum disimpan?");
+  expect(screen.getByLabelText("Tajuk set")).toBeTruthy();
+  confirm.mockReturnValue(true);
+  fireEvent.click(screen.getByRole("button", { name: "Kembali" }));
+  expect(screen.getByText("Set saya")).toBeTruthy();
+  expect(store.mySets().map((x) => x.title)).toEqual(["K"]);
+});
+
+test("butang senarai: teks kelihatan 'Edit'/'Padam', aria-label mengandungi tajuk", () => {
+  store.saveMySet({ v: 1, title: "Tajuk Panjang Sekali", items: [] });
+  mount();
+  const edit = screen.getByRole("button", { name: "Edit Tajuk Panjang Sekali" });
+  const padam = screen.getByRole("button", { name: "Padam set Tajuk Panjang Sekali" });
+  expect(edit.textContent).toBe("Edit");
+  expect(padam.textContent).toBe("Padam");
+});
+
+test("lengkapB: sorokan lalai di tengah ayat", async () => {
+  mount();
+  await ready();
+  pick("Jenis", "lengkapB");
+  pick("Surah", "2");
+  pick("Ayat", "255");
+  const words = screen.getAllByRole("button", { name: /^Perkataan \d+/ });
+  const n = words.length;
+  const hid = words.filter((w) => w.getAttribute("aria-pressed") === "true").map((w) => words.indexOf(w) + 1);
+  const len = n >= 8 ? 3 : 2;
+  const start = Math.floor((n - len) / 2) + 1;
+  expect(hid).toEqual(Array.from({ length: len }, (_, i) => start + i));
+});
+
+test("ShareSheet ditutup bila set disunting selepas dikongsi (tidak berkongsi keadaan belum disimpan)", async () => {
+  store.saveMySet({ v: 1, title: "Kongsi", items: [{ kind: "surah", s: 78, a: 1 }] });
+  mount();
+  fireEvent.click(screen.getByRole("button", { name: /Edit Kongsi/ }));
+  await ready();
+  fireEvent.click(screen.getByRole("button", { name: /Kongsi set/ }));
+  await screen.findByLabelText("Pautan set");
+  fireEvent.input(screen.getByLabelText("Tajuk set"), { target: { value: "Kongsi Berubah" } });
+  expect(screen.queryByLabelText("Pautan set")).toBeNull();
+  expect(screen.queryByText(/Kongsi: Kongsi Berubah/)).toBeNull();
 });

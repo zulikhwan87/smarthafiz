@@ -15,6 +15,13 @@ export type Route =
   | { name: "teacher" }
   | { name: "about" };
 
-export type AppCtx = { navigate: (r: Route) => void; toast: (msg: string) => void };
-export const AppContext = createContext<AppCtx>({ navigate: () => {}, toast: () => {} });
-export const useApp = () => useContext(AppContext);
+export type AppCtx = {
+  /** Tukar skrin. Jika skrin semasa memasang pengawal (setGuard), pengguna diminta mengesahkan dahulu. */
+  navigate: (r: Route) => void;
+  toast: (msg: string) => void;
+  /** Mesej pengesahan sebelum meninggalkan skrin ini (Back / navigasi), atau null untuk tiada. */
+  setGuard?: (msg: string | null) => void;
+};
+const defaults: Required<AppCtx> = { navigate: () => {}, toast: () => {}, setGuard: () => {} };
+export const AppContext = createContext<AppCtx>(defaults);
+export const useApp = (): Required<AppCtx> => ({ ...defaults, ...useContext(AppContext) });
