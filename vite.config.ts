@@ -24,6 +24,8 @@ function rawOrt(): Plugin {
 }
 
 export default defineConfig({
+  // Tapak projek GitHub Pages: https://zulikhwan87.github.io/smarthafiz/
+  base: "/smarthafiz/",
   // Tilawa mengimport "onnxruntime-web/all" (termasuk WebGPU/jsep, 29 MB, dan nama fail jsep dikodkan keras).
   // Kita guna backend wasm sahaja: alias ke binaan wasm tanpa bundel (.wasm dimuat dari public/ort melalui wasmPaths).
   resolve: {
