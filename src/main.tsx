@@ -1,7 +1,5 @@
 import { render } from "preact";
-
-function App() {
-  return <main>SmartHafiz</main>;
-}
+import "./ui/theme.css";
+import { App } from "./ui/App";
 
 render(<App />, document.getElementById("app")!);
