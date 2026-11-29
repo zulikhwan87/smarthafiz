@@ -78,6 +78,7 @@ export function VoiceQuestion({ q, engine, onDone }: { q: VoiceQ; engine: VoiceE
       .catch(() => alive.current && setError("Gagal memuatkan model suara. Semak sambungan internet dan muat semula, atau tekan Langkau."));
     return () => {
       alive.current = false;
+      endedRef.current = true;
       clearTimers();
       const mic = micRef.current;
       micRef.current = null;
@@ -127,7 +128,13 @@ export function VoiceQuestion({ q, engine, onDone }: { q: VoiceQ; engine: VoiceE
   const onMic = () => {
     if (phase === "listening") return void finish("manual");
     if (phase !== "idle" || !ready) return;
-    const prepared = engine.prepare(); // segerak, sebelum sebarang await
+    let prepared: ReturnType<VoiceEngine["prepare"]>;
+    try {
+      prepared = engine.prepare(); // segerak, sebelum sebarang await
+    } catch (e) {
+      setError(micErrorMessage(e));
+      return;
+    }
     setError(null);
     setPhase("starting");
     const s0 = initVoiceState(q, Date.now());
@@ -140,9 +147,11 @@ export function VoiceQuestion({ q, engine, onDone }: { q: VoiceQ; engine: VoiceE
           return;
         }
         micRef.current = mic;
+        const listeningSince = Date.now(); // jam tersekat bermula bila mikrofon hidup, bukan semasa klik/izin
         setPhase("listening");
         stallTimer.current = window.setInterval(() => {
-          if (isStalled(vsRef.current, Date.now())) finish("stall");
+          const v = vsRef.current;
+          if (isStalled({ ...v, lastProgressMs: Math.max(v.lastProgressMs, listeningSince) }, Date.now())) finish("stall");
         }, STALL_CHECK_MS);
       },
       (e) => {

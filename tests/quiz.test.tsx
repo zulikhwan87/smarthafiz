@@ -27,7 +27,7 @@ const chk = (q: Question, id: string, word: number, errorClass = "wrong_word"): 
      location: { surah: q.target.s, ayah: q.target.a, word }, expected: "x", confidence: 1 }) as any;
 
 /** Enjin palsu: memancarkan acara buatan tangan melalui reducer sebenar. */
-function fakeEngine(o: { startError?: unknown; loadPct?: number; neverLoad?: boolean } = {}) {
+function fakeEngine(o: { startError?: unknown; prepareError?: unknown; startDelayMs?: number; loadPct?: number; neverLoad?: boolean } = {}) {
   let st: VoiceState | null = null;
   let q: Question | null = null;
   let onState: ((s: VoiceState) => void) | null = null;
@@ -37,10 +37,14 @@ function fakeEngine(o: { startError?: unknown; loadPct?: number; neverLoad?: boo
       p(o.loadPct ?? 100);
       return o.neverLoad ? new Promise<void>(() => {}) : Promise.resolve();
     }),
-    prepare: vi.fn(() => ({ release: vi.fn() })),
+    prepare: vi.fn(() => {
+      if (o.prepareError) throw o.prepareError;
+      return { release: vi.fn() };
+    }),
     start: vi.fn(async (qq: Question, _prep: unknown, cb: (s: VoiceState) => void) => {
       expect(engine.prepare).toHaveBeenCalled();
       if (o.startError) throw o.startError;
+      if (o.startDelayMs) await new Promise((r) => setTimeout(r, o.startDelayMs));
       q = qq;
       onState = cb;
       st = initVoiceState(qq, Date.now());
@@ -178,6 +182,33 @@ test("MicrophoneError denied → mesej jelas; Langkau kekal aktif", async () => 
   await flush();
   expect(screen.getByText("Mikrofon tidak dibenarkan. Benarkan mikrofon dalam tetapan browser, atau tekan Langkau.")).toBeTruthy();
   expect((screen.getByRole("button", { name: /Langkau/ }) as HTMLButtonElement).disabled).toBe(false);
+});
+
+test("prepare() membaling MicrophoneError segerak → mesej jelas; Langkau kekal aktif", async () => {
+  const { engine } = fakeEngine({ prepareError: { name: "MicrophoneError", reason: "unavailable" } });
+  mountQuiz([sambung], engine);
+  await flush();
+  fireEvent.click(micBtn());
+  await flush();
+  expect(engine.start).not.toHaveBeenCalled();
+  expect(screen.getByText("Mikrofon tidak ditemui pada peranti ini. Sambungkan mikrofon, atau tekan Langkau.")).toBeTruthy();
+  expect((screen.getByRole("button", { name: /Langkau/ }) as HTMLButtonElement).disabled).toBe(false);
+  expect((micBtn() as HTMLButtonElement).disabled).toBe(false);
+});
+
+test("jam tersekat bermula bila mikrofon benar-benar hidup (izin lambat 9 s)", async () => {
+  const { engine, stop } = fakeEngine({ startDelayMs: 9000 });
+  mountQuiz([lengkapB], engine);
+  await flush();
+  fireEvent.click(micBtn());
+  await tick(9000);
+  expect(screen.getByRole("button", { name: /Berhenti/ })).toBeTruthy();
+  await tick(1000);
+  expect(stop).not.toHaveBeenCalled();
+  expect(screen.getByRole("button", { name: /Berhenti/ })).toBeTruthy();
+  await tick(8000);
+  expect(stop).toHaveBeenCalledTimes(1);
+  expect(screen.getByText("Bacaan tidak habis")).toBeTruthy();
 });
 
 test("model belum siap → butang 🎤 tunjuk peratus muat", async () => {
