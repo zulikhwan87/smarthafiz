@@ -22,7 +22,11 @@ export function About() {
             Semakan bacaan menggunakan <b>Tilawa</b> (@tilawa/core, lesen MIT). Model pendengar (spliced-clean-lite)
             dikeluarkan di bawah lesen <b>CC BY 4.0</b> dan dibina daripada: tlog oleh Tarteel (CC-BY), Quranic Universal
             Ayahs oleh QUD Technologies (CC-BY), muaalem dan quran-transcript oleh obadx (MIT), k2-fsa icefall
-            (Apache-2.0). Teks rujukan daripada Tanzil (tanzil.net). Inferens menggunakan ONNX Runtime (MIT).
+            (Apache-2.0). Teks rujukan daripada <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil (tanzil.net)</a>.
+            Inferens menggunakan ONNX Runtime (MIT).
+          </p>
+          <p class="sub-gelap">
+            Lesen data latihan model: <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.
           </p>
           <p class="sub-gelap">
             Teks al-Quran dan fon: KFGQPC Uthmanic Script HAFS (King Fahd Glorious Quran Printing Complex, Madinah),
