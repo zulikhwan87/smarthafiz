@@ -27,11 +27,22 @@ const chk = (q: Question, id: string, word: number, errorClass = "wrong_word"): 
      location: { surah: q.target.s, ayah: q.target.a, word }, expected: "x", confidence: 1 }) as any;
 
 /** Enjin palsu: memancarkan acara buatan tangan melalui reducer sebenar. */
-function fakeEngine(o: { startError?: unknown; prepareError?: unknown; startDelayMs?: number; loadPct?: number; neverLoad?: boolean } = {}) {
+function fakeEngine(o: {
+  startError?: unknown; prepareError?: unknown; startDelayMs?: number; loadPct?: number; neverLoad?: boolean;
+  /** acara terakhir yang dikeluarkan (flush) oleh stop() */
+  stopEvents?: (q: Question) => EngineEvent[];
+  /** stop() tidak selesai sehingga release() dipanggil */
+  stopPending?: boolean;
+} = {}) {
   let st: VoiceState | null = null;
   let q: Question | null = null;
   let onState: ((s: VoiceState) => void) | null = null;
-  const stop = vi.fn(async () => st!);
+  let release: () => void = () => {};
+  const stop = vi.fn(async () => {
+    if (o.stopPending) await new Promise<void>((r) => (release = r));
+    for (const e of o.stopEvents?.(q!) ?? []) st = reduce(st!, e, q!, Date.now());
+    return st!;
+  });
   const engine = {
     load: vi.fn((p: (pct: number) => void) => {
       p(o.loadPct ?? 100);
@@ -56,7 +67,7 @@ function fakeEngine(o: { startError?: unknown; prepareError?: unknown; startDela
       st = reduce(st!, e, q!, Date.now());
       onState!(st);
     });
-  return { engine, emit, stop };
+  return { engine, emit, stop, release: () => release() };
 }
 
 const navigate = vi.fn<(r: Route) => void>();
@@ -315,4 +326,62 @@ test("ulangan catatan → applyRepeatResults dengan bintang setiap catatan", asy
   );
   expect(apply).toHaveBeenCalledTimes(1);
   expect(apply).toHaveBeenCalledWith([{ note: n1, stars: 3 }, { note: n2, stars: 0 }]);
+});
+
+test("tersekat tetapi flush stop() menunjukkan ayat habis → bukan 'Bacaan tidak habis', bintang ikut kesilapan", async () => {
+  const { engine, emit, stop } = fakeEngine({ stopEvents: (q) => [pos(q, 3), pos(q, 4), pos(q, 5)] });
+  mountQuiz([lengkapB], engine);
+  await flush();
+  fireEvent.click(micBtn());
+  await flush();
+  emit(pos(lengkapB, 2));
+  await tick(9000);
+  expect(stop).toHaveBeenCalledTimes(1);
+  expect(screen.queryByText("Bacaan tidak habis")).toBeNull();
+  expect(screen.getByLabelText("3 bintang")).toBeTruthy();
+  expect(screen.getByText("Sempurna!")).toBeTruthy();
+});
+
+test("tersekat, flush habis dengan satu kesilapan → 2⭐, bukan 'Bacaan tidak habis'", async () => {
+  const { engine, emit } = fakeEngine({ stopEvents: (q) => [pos(q, 3), chk(q, "e1", 3), pos(q, 4), pos(q, 5)] });
+  mountQuiz([lengkapB], engine);
+  await flush();
+  fireEvent.click(micBtn());
+  await flush();
+  emit(pos(lengkapB, 2));
+  await tick(9000);
+  expect(screen.queryByText("Bacaan tidak habis")).toBeNull();
+  expect(screen.getByLabelText("2 bintang")).toBeTruthy();
+});
+
+test("Langkau terus ke soalan seterusnya walaupun mic.stop() belum selesai", async () => {
+  const { engine, stop, release } = fakeEngine({ stopPending: true });
+  mountQuiz([sambung, surahQ()], engine);
+  await flush();
+  fireEvent.click(micBtn());
+  await flush();
+  fireEvent.click(screen.getByRole("button", { name: /Langkau/ }));
+  await flush();
+  expect(stop).toHaveBeenCalledTimes(1);
+  expect(screen.getByText("2 / 2")).toBeTruthy();
+  release();
+  await flush();
+  expect(screen.getByText("2 / 2")).toBeTruthy();
+});
+
+test("⏹ Berhenti → 'Menyemak…' sementara menunggu mic.stop()", async () => {
+  const { engine, emit, release } = fakeEngine({ stopPending: true });
+  mountQuiz([lengkapB], engine);
+  await flush();
+  fireEvent.click(micBtn());
+  await flush();
+  emit(pos(lengkapB, 2));
+  fireEvent.click(screen.getByRole("button", { name: /Berhenti/ }));
+  await flush();
+  const b = screen.getByRole("button", { name: /Menyemak/ }) as HTMLButtonElement;
+  expect(b.disabled).toBe(true);
+  release();
+  await flush();
+  expect(screen.queryByRole("button", { name: /Menyemak/ })).toBeNull();
+  expect(screen.getByText("Bacaan tidak habis")).toBeTruthy();
 });

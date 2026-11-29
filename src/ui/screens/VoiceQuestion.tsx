@@ -10,7 +10,7 @@ import { QuranText } from "../components/QuranText";
 import { SpeechBubble } from "../components/SpeechBubble";
 
 type VoiceQ = Exclude<Question, { kind: "surah" }>;
-type Phase = "idle" | "starting" | "listening" | "finished";
+type Phase = "idle" | "starting" | "listening" | "checking" | "finished";
 type Finished = { stars: number; tag: string | null; label: string; mistakes: Mistake[] };
 
 const AUTO_FINISH_MS = 1500;
@@ -96,16 +96,23 @@ export function VoiceQuestion({ q, engine, onDone }: { q: VoiceQ; engine: VoiceE
     clearTimers();
     const mic = micRef.current;
     micRef.current = null;
+    if (how === "skip") {
+      // terus ke soalan seterusnya; mikrofon dihentikan di latar
+      mic?.stop().catch(() => {});
+      return onDone(0, "Dilangkau");
+    }
     let s = vsRef.current;
     if (mic) {
+      if (alive.current) setPhase("checking");
       try {
         s = await mic.stop();
       } catch {
         /* guna keadaan terakhir */
       }
     }
-    if (how === "skip") return onDone(0, "Dilangkau");
-    const completed = how !== "stall" && s.words.slice(skip + 1).every((w) => w !== "pending");
+    // Dinilai daripada keadaan selepas flush untuk semua cara tamat (termasuk tersekat):
+    // jika acara terakhir menunjukkan ayat habis dibaca, ia dikira habis.
+    const completed = s.words.slice(skip + 1).every((w) => w !== "pending");
     const stars = scoreVoice({ mistakes: s.mistakes.length, completed, helpUsed: helpRef.current, skipped: false });
     if (!alive.current) return;
     vsRef.current = s;
@@ -177,7 +184,7 @@ export function VoiceQuestion({ q, engine, onDone }: { q: VoiceQ; engine: VoiceE
 
   const micLabel = !ready
     ? `Memuatkan model… ${pct}%`
-    : phase === "listening" ? "⏹ Berhenti" : phase === "starting" ? "Membuka mikrofon…" : "🎤 Mula baca";
+    : phase === "listening" ? "⏹ Berhenti" : phase === "starting" ? "Membuka mikrofon…" : phase === "checking" ? "Menyemak…" : "🎤 Mula baca";
 
   return (
     <div class="isi dua">
@@ -219,11 +226,11 @@ export function VoiceQuestion({ q, engine, onDone }: { q: VoiceQ; engine: VoiceE
           <>
             {phase === "listening" && <div class="mic" aria-hidden="true">🎤</div>}
             {phase === "listening" && <SpeechBubble>Mendengar… teruskan bacaan</SpeechBubble>}
-            <Button variant="lembut" full disabled={!ready || phase === "starting"} onClick={onMic}>{micLabel}</Button>
+            <Button variant="lembut" full disabled={!ready || phase === "starting" || phase === "checking"} onClick={onMic}>{micLabel}</Button>
             {error && <Card class="ralat"><span role="alert">{error}</span></Card>}
             <div class="baris">
-              <Button variant="garis" disabled={nextHelp === undefined} onClick={onHelp}>💡 Bantuan</Button>
-              <Button variant="garis" onClick={() => finish("skip")}>Langkau →</Button>
+              <Button variant="garis" disabled={nextHelp === undefined || phase === "checking"} onClick={onHelp}>💡 Bantuan</Button>
+              <Button variant="garis" disabled={phase === "checking"} onClick={() => finish("skip")}>Langkau →</Button>
             </div>
           </>
         )}
