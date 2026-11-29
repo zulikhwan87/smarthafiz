@@ -37,6 +37,10 @@ export function Teacher() {
       toast("Sila isi tajuk set");
       return null;
     }
+    if (title !== mode.orig && store.mySets().some((x) => x.title === title)) {
+      toast("Tajuk ini sudah digunakan untuk set lain");
+      return null;
+    }
     const t: TeacherSet = { ...mode.set, title };
     if (mode.orig && mode.orig !== title) store.deleteMySet(mode.orig);
     store.saveMySet(t);

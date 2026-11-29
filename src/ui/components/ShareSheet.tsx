@@ -11,6 +11,7 @@ export function ShareSheet({ set, onClose }: { set: TeacherSet; onClose: () => v
   const [link, setLinkText] = useState("");
   const [qr, setQr] = useState("");
   const input = useRef<HTMLInputElement>(null);
+  const key = JSON.stringify(set);
 
   useEffect(() => {
     let alive = true;
@@ -28,7 +29,7 @@ export function ShareSheet({ set, onClose }: { set: TeacherSet; onClose: () => v
     return () => {
       alive = false;
     };
-  }, [set]);
+  }, [key]);
 
   const copy = async () => {
     try {

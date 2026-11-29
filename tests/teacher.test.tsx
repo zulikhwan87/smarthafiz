@@ -168,3 +168,42 @@ test("senarai set: Padam, Set baharu", async () => {
   expect(store.mySets()).toEqual([]);
   expect(screen.getByLabelText("Tajuk set")).toBeTruthy();
 });
+
+test("tajuk bertembung dengan set lain ditolak (baharu dan namakan semula)", async () => {
+  store.saveMySet({ v: 1, title: "A", items: [{ kind: "surah", s: 1, a: 1 }] });
+  store.saveMySet({ v: 1, title: "B", items: [] });
+  const { toast } = mount();
+  fireEvent.click(screen.getByRole("button", { name: "+ Set baharu" }));
+  await ready();
+  fireEvent.input(screen.getByLabelText("Tajuk set"), { target: { value: " A " } });
+  fireEvent.click(screen.getByRole("button", { name: "Simpan" }));
+  expect(toast).toHaveBeenCalledWith("Tajuk ini sudah digunakan untuk set lain");
+  expect(store.mySets().find((x) => x.title === "A")!.items).toHaveLength(1);
+  expect(screen.getByLabelText("Tajuk set")).toBeTruthy();
+  // namakan semula B -> A
+  fireEvent.click(screen.getByRole("button", { name: "Kembali" }));
+  fireEvent.click(screen.getByRole("button", { name: /Edit B/ }));
+  fireEvent.input(screen.getByLabelText("Tajuk set"), { target: { value: "A" } });
+  fireEvent.click(screen.getByRole("button", { name: "Simpan" }));
+  expect(store.mySets().map((x) => x.title).sort()).toEqual(["A", "B"]);
+  // simpan semula dengan tajuk sendiri tidak ditolak
+  fireEvent.input(screen.getByLabelText("Tajuk set"), { target: { value: "B" } });
+  fireEvent.click(screen.getByRole("button", { name: "Simpan" }));
+  expect(toast).toHaveBeenCalledWith("Set disimpan");
+});
+
+test("ShareSheet: render semula induk tidak menjana pautan/QR lagi", async () => {
+  const QRCode = (await import("qrcode")).default;
+  const spy = QRCode.toDataURL as unknown as ReturnType<typeof vi.fn>;
+  spy.mockClear();
+  store.saveMySet({ v: 1, title: "Sekali", items: [{ kind: "surah", s: 78, a: 1 }] });
+  mount();
+  fireEvent.click(screen.getByRole("button", { name: /Edit Sekali/ }));
+  await ready();
+  fireEvent.click(screen.getByRole("button", { name: /Kongsi set/ }));
+  await screen.findByAltText("Kod QR set");
+  expect(spy).toHaveBeenCalledTimes(1);
+  fireEvent.click(screen.getByRole("button", { name: "Simpan" })); // induk render semula, kandungan sama
+  await new Promise((r) => setTimeout(r, 20));
+  expect(spy).toHaveBeenCalledTimes(1);
+});
