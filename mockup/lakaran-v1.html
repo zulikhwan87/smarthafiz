@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SmartHafiz — Lakaran v1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;600;700&family=Amiri+Quran&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --biru:#3B7BEA; --biru-gelap:#2952A8; --hijau:#45B97C; --oren:#FF7A3D; --kuning:#FFC93C;
+    --merah:#E5484D; --merah-lembut:#FDE3E3; --hijau-lembut:#E2F5EA; --putih:#fff; --teks:#1E2A4A; --kelabu:#8A94AD;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Comfortaa,system-ui,sans-serif;background:var(--biru-gelap);color:var(--teks)}
+  header.tajuk{color:#fff;text-align:center;padding:28px 16px 8px}
+  header.tajuk h1{margin:0;font-size:28px;letter-spacing:1px}
+  header.tajuk p{margin:6px 0 0;opacity:.85}
+  .galeri{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;padding:24px}
+  .skrin-wrap{display:flex;flex-direction:column;align-items:center;gap:10px}
+  .skrin-wrap .label{color:#fff;font-weight:700;font-size:14px}
+  .fon{width:340px;height:720px;border-radius:36px;background:var(--biru);position:relative;overflow:hidden;
+       box-shadow:0 12px 30px rgba(0,0,0,.25);border:8px solid #1a2238;display:flex;flex-direction:column}
+  /* hiasan bulatan */
+  .atas,.isi,.nav{position:relative}
+  .ring{position:absolute;z-index:0;border-radius:50%;border:4px solid;width:22px;height:22px;opacity:.9}
+  .ring.k{border-color:var(--kuning)} .ring.o{border-color:var(--oren)} .ring.h{border-color:var(--hijau)} .ring.p{border-color:#fff}
+  .atas{background:#fff;margin:0 10px;border-radius:0 0 26px 26px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;z-index:1}
+  .logo{background:var(--oren);color:#fff;border-radius:999px;padding:7px 14px 7px 8px;font-weight:700;font-size:14px;display:flex;align-items:center;gap:6px}
+  .logo .ikon{width:20px;height:20px;border-radius:50%;border:3px solid #fff;display:grid;place-items:center}
+  .logo .ikon::after{content:"";width:6px;height:6px;border-radius:50%;background:#fff}
+  .chip{font-size:12px;font-weight:700;color:var(--biru-gelap);background:#EEF3FD;border-radius:999px;padding:6px 10px}
+  .isi{flex:1;padding:14px 14px 0;overflow:hidden;z-index:1;display:flex;flex-direction:column;gap:12px}
+  .h{color:#fff;font-weight:700;font-size:22px;margin:4px 2px 0}
+  .sub{color:#fff;opacity:.9;font-size:13px;margin:0 2px}
+  .kad{background:#fff;border-radius:24px;padding:14px}
+  .kad h3{margin:0 0 10px;font-size:14px}
+  .btn{border:0;border-radius:999px;padding:13px 18px;font-family:inherit;font-weight:700;font-size:15px;cursor:pointer}
+  .btn.hijau{background:var(--hijau);color:#fff}
+  .btn.garis{background:transparent;color:#fff;border:2.5px solid #fff}
+  .btn.lembut{background:#EEF3FD;color:var(--biru-gelap)}
+  .penuh{width:100%}
+  .nav{background:#fff;margin:10px;border-radius:24px;display:flex;justify-content:space-around;padding:10px 4px;z-index:1}
+  .nav div{font-size:11px;font-weight:700;color:var(--kelabu);text-align:center}
+  .nav div b{display:block;font-size:18px;margin-bottom:2px}
+  .nav div.aktif{color:var(--biru)}
+  /* juz */
+  .juz{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+  .juz span{aspect-ratio:1;border-radius:12px;background:#EEF3FD;display:grid;place-items:center;font-weight:700;font-size:13px;color:var(--biru-gelap)}
+  .juz span.pilih{background:var(--hijau);color:#fff}
+  /* quran */
+  .quran{font-family:"Amiri Quran","KFGQPC Uthmanic Script HAFS",serif;direction:rtl;text-align:center;font-size:25px;line-height:2.2}
+  .quran .w{padding:0 2px;border-radius:8px}
+  .quran .betul{color:var(--hijau)}
+  .quran .salah{color:var(--merah);background:var(--merah-lembut)}
+  .quran .sorok{color:transparent;background:#E9EDF6;border-radius:8px}
+  .quran .semasa{outline:2.5px solid var(--kuning)}
+  .noayat{display:inline-grid;place-items:center;width:26px;height:26px;border:2px solid var(--kuning);border-radius:50%;font-size:12px;font-family:Comfortaa;color:var(--teks);vertical-align:middle}
+  .label-kecil{font-size:12px;font-weight:700;color:var(--kelabu);margin-bottom:4px}
+  .progres{height:8px;border-radius:99px;background:rgba(255,255,255,.3);overflow:hidden}
+  .progres div{height:100%;background:var(--kuning);border-radius:99px}
+  .mic{width:86px;height:86px;border-radius:50%;background:var(--hijau);color:#fff;font-size:34px;display:grid;place-items:center;margin:0 auto;
+       box-shadow:0 0 0 10px rgba(69,185,124,.3),0 0 0 22px rgba(69,185,124,.15)}
+  .baris{display:flex;gap:8px;justify-content:space-between;align-items:center}
+  .pilihan{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .pilihan .btn{background:#fff;color:var(--teks);padding:14px 8px}
+  .pilihan .btn.betul{background:var(--hijau);color:#fff}
+  .pilihan .btn.salah{background:var(--merah);color:#fff}
+  .bintang{font-size:40px;text-align:center;letter-spacing:4px;color:var(--kuning)}
+  .senarai{display:flex;flex-direction:column;gap:8px;font-size:13px}
+  .senarai .item{display:flex;justify-content:space-between;align-items:center;background:#F5F7FC;border-radius:14px;padding:10px 12px}
+  .tag{font-size:11px;font-weight:700;border-radius:999px;padding:4px 8px}
+  .tag.m{background:var(--merah-lembut);color:var(--merah)} .tag.h{background:var(--hijau-lembut);color:var(--hijau)} .tag.k{background:#FFF4D6;color:#B7860B}
+  .medan{background:#F5F7FC;border-radius:14px;padding:10px 12px;font-size:13px;display:flex;justify-content:space-between}
+  .qr{width:120px;height:120px;margin:4px auto;background:
+      repeating-linear-gradient(90deg,#1E2A4A 0 8px,#fff 8px 14px),repeating-linear-gradient(0deg,#1E2A4A 0 8px,#fff 8px 14px);
+      background-blend-mode:multiply;border:8px solid #fff;outline:2px solid #E9EDF6;border-radius:8px}
+  /* tablet */
+  .tablet{width:760px;height:500px;border-radius:30px;background:var(--biru);position:relative;overflow:hidden;border:8px solid #1a2238;
+          box-shadow:0 12px 30px rgba(0,0,0,.25);display:flex;flex-direction:column}
+  .tablet .isi{flex-direction:row;gap:14px}
+  .tablet .kiri{flex:1.4;display:flex;flex-direction:column;gap:12px}
+  .tablet .kanan{flex:1;display:flex;flex-direction:column;gap:12px}
+  .nota{max-width:900px;margin:0 auto 40px;color:#fff;font-size:14px;line-height:1.7;padding:0 20px}
+</style>
+</head>
+<body>
+<header class="tajuk">
+  <h1>SmartHafiz · Lakaran v1</h1>
+  <p>Gaya ikut templat "Education": biru, hijau, oren, kuning · kad putih bulat · teks al-Quran sentiasa atas kad putih</p>
+</header>
+
+<div class="galeri">
+
+  <!-- 1. UTAMA -->
+  <div class="skrin-wrap"><div class="label">1 · Utama (pilih juz)</div>
+  <div class="fon">
+    <span class="ring p" style="top:110px;left:-9px"></span><span class="ring k" style="top:140px;right:-9px"></span>
+    <span class="ring h" style="top:420px;right:-9px"></span>
+    <div class="atas"><div class="logo"><span class="ikon"></span>SmartHafiz</div><div class="chip">⭐ 128</div></div>
+    <div class="isi">
+      <div class="h">Assalamualaikum!</div>
+      <p class="sub">Pilih juz untuk murajaah hari ini.</p>
+      <div class="kad">
+        <h3>Pilih Juz</h3>
+        <div class="juz">
+          <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span>
+          <span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span>
+          <span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span>
+          <span>19</span><span>20</span><span>21</span><span>22</span><span>23</span><span>24</span>
+          <span>25</span><span>26</span><span>27</span><span>28</span><span class="pilih">29</span><span class="pilih">30</span>
+        </div>
+      </div>
+      <button class="btn hijau penuh">Mula Sesi · 10 soalan</button>
+      <div class="kad baris" style="padding:12px 14px">
+        <div><div class="label-kecil">SET DARIPADA GURU</div><b style="font-size:14px">Ujian Juz 30 — Minggu 3</b></div>
+        <button class="btn lembut" style="padding:9px 14px;font-size:13px">Main</button>
+      </div>
+    </div>
+    <div class="nav"><div class="aktif"><b>🏠</b>Utama</div><div><b>📝</b>Catatan</div><div><b>🏆</b>Pencapaian</div><div><b>👩‍🏫</b>Guru</div></div>
+  </div></div>
+
+  <!-- 2. SOALAN SUARA -->
+  <div class="skrin-wrap"><div class="label">2 · Sambung ayat (suara, sedang membaca)</div>
+  <div class="fon">
+    <span class="ring k" style="top:96px;left:-9px"></span><span class="ring o" style="bottom:150px;right:-9px"></span>
+    <div class="atas"><div class="logo"><span class="ikon"></span>SmartHafiz</div><div class="chip">3 / 10</div></div>
+    <div class="isi">
+      <div class="progres"><div style="width:30%"></div></div>
+      <div class="baris"><span class="sub" style="font-weight:700">Sambung ayat</span><span class="sub">Juz 30</span></div>
+      <div class="kad">
+        <div class="label-kecil">AYAT INI</div>
+        <div class="quran">وَٱلسَّمَآءِ ذَاتِ ٱلْبُرُوجِ <span class="noayat">1</span></div>
+      </div>
+      <div class="kad">
+        <div class="label-kecil">BACA AYAT SETERUSNYA ↓</div>
+        <div class="quran"><span class="w betul">وَٱلْيَوْمِ</span> <span class="w semasa sorok">ٱلْمَوْعُودِ</span> <span class="noayat">2</span></div>
+      </div>
+      <div style="flex:1"></div>
+      <div class="mic">🎤</div>
+      <p class="sub" style="text-align:center">Mendengar… teruskan bacaan</p>
+      <div class="baris" style="margin-bottom:6px"><button class="btn garis">💡 Bantuan</button><button class="btn garis">Langkau →</button></div>
+    </div>
+    <div style="height:10px"></div>
+  </div></div>
+
+  <!-- 3. LENGKAPKAN (b) — keputusan soalan -->
+  <div class="skrin-wrap"><div class="label">3 · Lengkapkan (b) — selepas membaca</div>
+  <div class="fon">
+    <span class="ring h" style="top:100px;right:-9px"></span><span class="ring p" style="bottom:200px;left:-9px"></span>
+    <div class="atas"><div class="logo"><span class="ikon"></span>SmartHafiz</div><div class="chip">5 / 10</div></div>
+    <div class="isi">
+      <div class="progres"><div style="width:50%"></div></div>
+      <div class="baris"><span class="sub" style="font-weight:700">Lengkapkan ayat</span><span class="sub">Al-Buruj</span></div>
+      <div class="kad">
+        <div class="label-kecil">BACA PENUH, TERMASUK YANG DISOROK</div>
+        <div class="quran">
+          <span class="w betul">ٱلنَّارِ</span> <span class="w betul">ذَاتِ</span> <span class="w salah">ٱلْوَقُودِ</span> <span class="noayat">5</span>
+          <span class="w betul">إِذْ</span> <span class="w betul">هُمْ</span> <span class="w betul">عَلَيْهَا</span> <span class="w betul">قُعُودٌ</span> <span class="noayat">6</span>
+        </div>
+      </div>
+      <div class="kad" style="text-align:center">
+        <div class="bintang">★★<span style="color:#E9EDF6">★</span></div>
+        <b>Hampir sempurna!</b>
+        <div class="senarai" style="margin-top:10px;text-align:left">
+          <div class="item"><span>Perkataan ke-3 · <span style="font-family:'Amiri Quran'">ٱلْوَقُودِ</span></span><span class="tag m">Salah</span></div>
+        </div>
+      </div>
+      <div style="flex:1"></div>
+      <div class="baris" style="margin-bottom:6px"><button class="btn garis">🔁 Cuba lagi</button><button class="btn hijau">Seterusnya →</button></div>
+    </div>
+    <div style="height:10px"></div>
+  </div></div>
+
+  <!-- 4. TENTUKAN SURAH -->
+  <div class="skrin-wrap"><div class="label">4 · Tentukan surah (klik)</div>
+  <div class="fon">
+    <span class="ring o" style="top:120px;left:-9px"></span><span class="ring k" style="bottom:170px;right:-9px"></span>
+    <div class="atas"><div class="logo"><span class="ikon"></span>SmartHafiz</div><div class="chip">7 / 10</div></div>
+    <div class="isi">
+      <div class="progres"><div style="width:70%"></div></div>
+      <div class="baris"><span class="sub" style="font-weight:700">Tentukan surah</span><span class="sub">Juz 30</span></div>
+      <div class="kad">
+        <div class="label-kecil">AYAT INI DARIPADA SURAH APA?</div>
+        <div class="quran">وَمَا هُوَ عَلَى ٱلْغَيْبِ بِضَنِينٍ</div>
+      </div>
+      <div class="pilihan">
+        <button class="btn salah">Al-Balad</button><button class="btn betul">At-Takwir</button>
+        <button class="btn">Al-Qari'ah</button><button class="btn">'Abasa</button>
+      </div>
+      <div class="kad" style="font-size:13px">❌ Belum tepat. Jawapan: <b>Surah At-Takwir, ayat 24</b></div>
+      <div style="flex:1"></div>
+      <button class="btn hijau penuh" style="margin-bottom:6px">Seterusnya →</button>
+    </div>
+    <div style="height:10px"></div>
+  </div></div>
+
+  <!-- 5. KEPUTUSAN SESI -->
+  <div class="skrin-wrap"><div class="label">5 · Keputusan sesi</div>
+  <div class="fon">
+    <span class="ring k" style="top:100px;left:-9px"></span><span class="ring h" style="top:160px;right:-9px"></span><span class="ring o" style="top:250px;left:-9px"></span>
+    <div class="atas"><div class="logo"><span class="ikon"></span>SmartHafiz</div><div class="chip">Selesai</div></div>
+    <div class="isi">
+      <div class="h" style="text-align:center">MasyaAllah! 🎉</div>
+      <div class="bintang" style="font-size:46px">★★★</div>
+      <p class="sub" style="text-align:center;font-size:16px;font-weight:700">24 / 30 bintang · Juz 29–30</p>
+      <div class="kad">
+        <h3>Perlu murajaah</h3>
+        <div class="senarai">
+          <div class="item"><span>Al-Buruj : 5</span><span class="tag m">1 salah</span></div>
+          <div class="item"><span>At-Takwir : 24</span><span class="tag k">Surah salah</span></div>
+          <div class="item"><span>Al-Mulk : 13</span><span class="tag m">2 tertinggal</span></div>
+        </div>
+      </div>
+      <button class="btn hijau penuh">📝 Simpan ke Catatan</button>
+      <button class="btn garis penuh">Sesi baharu</button>
+    </div>
+    <div class="nav"><div class="aktif"><b>🏠</b>Utama</div><div><b>📝</b>Catatan</div><div><b>🏆</b>Pencapaian</div><div><b>👩‍🏫</b>Guru</div></div>
+  </div></div>
+
+  <!-- 6. GURU -->
+  <div class="skrin-wrap"><div class="label">6 · Guru: cipta & kongsi set</div>
+  <div class="fon">
+    <span class="ring p" style="top:96px;right:-9px"></span>
+    <div class="atas"><div class="logo"><span class="ikon"></span>SmartHafiz</div><div class="chip">Mod Guru</div></div>
+    <div class="isi">
+      <div class="h">Ujian Juz 30 — Minggu 3</div>
+      <div class="kad">
+        <div class="senarai">
+          <div class="item"><span>1 · Al-Buruj : 4</span><span class="tag h">Sambung</span></div>
+          <div class="item"><span>2 · At-Tariq : 9</span><span class="tag k">Lengkap (b)</span></div>
+          <div class="item"><span>3 · Al-Fajr : 27</span><span class="tag m">Surah</span></div>
+        </div>
+      </div>
+      <div class="kad">
+        <h3>+ Tambah soalan</h3>
+        <div class="senarai">
+          <div class="medan"><span>Jenis</span><b>Lengkapkan (a) ▾</b></div>
+          <div class="medan"><span>Surah</span><b>Al-A'la ▾</b></div>
+          <div class="medan"><span>Ayat</span><b>14 ▾</b></div>
+        </div>
+        <div class="quran" style="font-size:20px;margin-top:6px">قَدْ أَفْلَحَ <span style="color:#C5CCDD">…</span></div>
+      </div>
+      <button class="btn hijau penuh">🔗 Kongsi set (pautan / QR)</button>
+    </div>
+    <div class="nav"><div><b>🏠</b>Utama</div><div><b>📝</b>Catatan</div><div><b>🏆</b>Pencapaian</div><div class="aktif"><b>👩‍🏫</b>Guru</div></div>
+  </div></div>
+
+</div>
+
+<!-- TABLET -->
+<div class="galeri">
+  <div class="skrin-wrap"><div class="label">7 · Tablet melintang — soalan suara</div>
+  <div class="tablet">
+    <span class="ring k" style="top:90px;left:-9px"></span><span class="ring o" style="bottom:40px;left:-9px"></span><span class="ring h" style="top:100px;right:-9px"></span>
+    <div class="atas" style="margin:0 16px"><div class="logo"><span class="ikon"></span>SmartHafiz</div>
+      <div style="flex:1;margin:0 20px" class="progres"><div style="width:30%;background:var(--kuning)"></div></div><div class="chip">3 / 10</div></div>
+    <div class="isi">
+      <div class="kiri">
+        <div class="kad"><div class="label-kecil">AYAT INI</div><div class="quran" style="font-size:30px">وَٱلسَّمَآءِ ذَاتِ ٱلْبُرُوجِ <span class="noayat">1</span></div></div>
+        <div class="kad"><div class="label-kecil">BACA AYAT SETERUSNYA ↓</div><div class="quran" style="font-size:30px"><span class="w betul">وَٱلْيَوْمِ</span> <span class="w semasa sorok">ٱلْمَوْعُودِ</span> <span class="noayat">2</span></div></div>
+      </div>
+      <div class="kanan" style="justify-content:center;align-items:center">
+        <div class="mic" style="width:110px;height:110px;font-size:44px">🎤</div>
+        <p class="sub" style="text-align:center">Mendengar… teruskan bacaan</p>
+        <div class="baris" style="gap:10px"><button class="btn garis">💡 Bantuan</button><button class="btn garis">Langkau →</button></div>
+      </div>
+    </div>
+  </div></div>
+</div>
+
+<div class="nota">
+  <b>Nota lakaran:</b> fon al-Quran di sini ialah "Amiri Quran" sebagai ganti sementara — app sebenar guna fon KFGQPC
+  (rupa Mushaf Madinah) dengan tanda waqaf. Nama ⭐ di atas skrin utama ialah jumlah bintang terkumpul pelajar.
+  Data dalam lakaran hanyalah contoh.
+</div>
+</body>
+</html>
